@@ -1546,8 +1546,8 @@ async function showGraph() {
       const visData = { nodes: new visGlobal.DataSet(nodes), edges: new visGlobal.DataSet(visEdges) };
       const options = {
         autoResize: true,
-        nodes: { shape: 'dot', size: 16, font: { size: 14 }, color: { background: 'var(--accent)', border: 'var(--fg)' } },
-        edges: { arrows: { to: { enabled: true, scaleFactor: 0.6 } }, smooth: { type: 'dynamic' } },
+        nodes: { shape: 'dot', size: 16, font: { size: 14, color: '#ffffff' }, color: { background: 'var(--accent)', border: 'var(--fg)' } },
+        edges: { font: { color: '#ffffff' }, arrows: { to: { enabled: true, scaleFactor: 0.6 } }, smooth: { type: 'dynamic' } },
         physics: { stabilization: false, barnesHut: { gravitationalConstant: -2000 } },
         interaction: { hover: true, multiselect: true }
       };
