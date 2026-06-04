@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MDNotes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ── Reset & Variables ──────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:         #0c0e14;
+  --surface:    #12151f;
+  --panel:      #181c28;
+  --card:       #1e2336;
+  --border:     #252d45;
+  --accent:     #5b8dee;
+  --accent2:    #e06c75;
+  --gold:       #e5c07b;
+  --green:      #98c379;
+  --purple:     #c678dd;
+  --fg:         #dde2f0;
+  --fg2:        #8892b0;
+  --fg3:        #4a5578;
+  --sel:        #1f2d52;
+  --sel-text:   #ffffff;
+  --radius:     8px;
+  --sidebar-w:  230px;
+  --iconbar-w:  60px;
+  --header-h:   54px;
+  --shadow:     0 4px 24px rgba(0,0,0,.45);
+}
+
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Scrollbar ─────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--fg3); }
+
+/* ── Header ────────────────────────────────────────────────────── */
+#header {
+  height: var(--header-h);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-icon {
+  font-size: 22px;
+  line-height: 1;
+}
+.brand-name {
+  font-family: 'Lora', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: -.3px;
+}
+.brand-tag {
+  font-size: 10px;
+  color: var(--fg3);
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 1px 6px;
+  border-radius: 20px;
+  margin-left: 4px;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+}
+
+#user-label {
+  font-size: 13px;
+  color: var(--fg2);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  padding: 5px 10px;
+  border-radius: var(--radius);
+  transition: background .15s;
+}
+#user-label:hover { background: var(--card); }
+#user-label .dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  flex-shrink: 0;
+}
+#user-label .dot.offline { background: var(--fg3); }
+
+/* ── Body ──────────────────────────────────────────────────────── */
+#body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ── Sidebar ───────────────────────────────────────────────────── */
+#sidebar {
+  width: var(--sidebar-w);
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.sidebar-label {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--fg3);
+  padding: 16px 16px 6px;
+}
+
+#search-wrap {
+  margin: 0 10px 8px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  gap: 6px;
+  transition: border-color .15s;
+}
+#search-wrap:focus-within { border-color: var(--accent); }
+#search-wrap span { font-size: 13px; color: var(--fg3); }
+#search {
+  background: none; border: none; outline: none;
+  color: var(--fg); font: 13px 'DM Sans',sans-serif;
+  width: 100%; padding: 7px 0;
+}
+#search::placeholder { color: var(--fg3); }
+
+#notes-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 6px;
+}
+
+.note-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--fg2);
+  transition: background .12s, color .12s;
+  user-select: none;
+  position: relative;
+}
+.note-item::before {
+  content: '';
+  width: 3px; height: 0;
+  background: var(--accent);
+  border-radius: 2px;
+  position: absolute; left: 0;
+  transition: height .15s;
+}
+.note-item:hover { background: var(--card); color: var(--fg); }
+.note-item.active {
+  background: var(--sel);
+  color: var(--sel-text);
+}
+.note-item.active::before { height: 60%; }
+.note-item .ni-icon { font-size: 14px; flex-shrink: 0; }
+.note-item .ni-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+#add-btn {
+  margin: 8px 10px;
+  background: none;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--accent);
+  font: 13px 'DM Sans',sans-serif;
+  padding: 8px;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+#add-btn:hover { border-color: var(--accent); background: var(--sel); }
+
+/* ── Center ────────────────────────────────────────────────────── */
+#center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+#note-header {
+  padding: 16px 28px 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+#note-title {
+  font-family: 'Lora', serif;
+  font-size: 22px;
+  color: var(--fg);
+  font-weight: 600;
+}
+#note-meta {
+  font-size: 11px;
+  color: var(--fg3);
+  margin-top: 3px;
+}
+
+#viewer {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 36px;
+  line-height: 1.75;
+}
+
+/* ── Markdown rendering ─────────────────────────────────────────── */
+#viewer h1 {
+  font-family: 'Lora', serif;
+  font-size: 26px; font-weight: 600;
+  color: var(--accent);
+  margin: 0 0 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+#viewer h2 {
+  font-family: 'Lora', serif;
+  font-size: 18px; font-weight: 600;
+  color: var(--gold);
+  margin: 24px 0 10px;
+}
+#viewer h3 {
+  font-family: 'Lora', serif;
+  font-size: 15px; font-weight: 600;
+  color: var(--purple);
+  margin: 18px 0 8px;
+}
+#viewer p { margin-bottom: 12px; color: var(--fg); font-size: 14px; }
+#viewer ul, #viewer ol { margin: 8px 0 12px 24px; }
+#viewer li { margin-bottom: 5px; font-size: 14px; color: var(--fg); }
+#viewer li::marker { color: var(--accent); }
+#viewer strong { font-weight: 600; color: var(--fg); }
+#viewer em { font-style: italic; color: var(--fg2); }
+#viewer code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  background: var(--card);
+  color: var(--gold);
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+#viewer pre {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin: 12px 0;
+  overflow-x: auto;
+}
+#viewer pre code {
+  background: none; border: none;
+  padding: 0; color: var(--green);
+  font-size: 13px; line-height: 1.6;
+}
+#viewer blockquote {
+  border-left: 3px solid var(--accent2);
+  padding: 8px 16px;
+  margin: 12px 0;
+  background: var(--panel);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  color: var(--fg2);
+  font-style: italic;
+}
+#viewer hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 24px 0;
+}
+#viewer a { color: var(--accent); text-decoration: underline; }
+#viewer table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+#viewer th { background: var(--card); color: var(--fg); padding: 8px 12px; border: 1px solid var(--border); font-size: 13px; }
+#viewer td { padding: 7px 12px; border: 1px solid var(--border); font-size: 13px; color: var(--fg2); }
+#viewer tr:hover td { background: var(--panel); }
+
+#empty-state {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  color: var(--fg3); gap: 10px;
+}
+#empty-state .es-icon { font-size: 48px; }
+#empty-state .es-text { font-size: 14px; }
+
+/* ── Icon bar (right) ──────────────────────────────────────────── */
+#iconbar {
+  width: var(--iconbar-w);
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 0;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.icon-btn {
+  width: 42px; height: 42px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--radius);
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  color: var(--fg2);
+  transition: background .13s, color .13s, transform .1s;
+  position: relative;
+}
+.icon-btn:hover {
+  background: var(--card);
+  color: var(--fg);
+  transform: translateY(-1px);
+}
+.icon-btn:active { transform: scale(.93); }
+.icon-btn.primary { color: var(--accent); }
+.icon-btn.danger  { color: var(--accent2); }
+.icon-btn .badge {
+  position: absolute; top: 4px; right: 4px;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--accent2);
+}
+
+.icon-sep {
+  width: 28px; height: 1px;
+  background: var(--border);
+  margin: 4px 0;
+}
+
+/* Tooltip */
+.icon-btn[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  right: calc(100% + 10px);
+  top: 50%; transform: translateY(-50%);
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--fg);
+  font: 12px 'DM Sans',sans-serif;
+  padding: 4px 10px;
+  border-radius: 5px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .15s;
+  z-index: 100;
+}
+.icon-btn[data-tip]:hover::after { opacity: 1; }
+
+/* ── Breadcrumb ────────────────────────────────────────────────── */
+#breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 28px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--fg3);
+  flex-shrink: 0;
+  min-height: 30px;
+  flex-wrap: wrap;
+}
+.bc-item {
+  display: flex; align-items: center; gap: 4px;
+  cursor: pointer;
+  color: var(--fg3);
+  padding: 1px 5px;
+  border-radius: 4px;
+  transition: color .12s, background .12s;
+}
+.bc-item:hover { color: var(--accent); background: var(--card); }
+.bc-item.current { color: var(--fg2); cursor: default; font-weight: 500; }
+.bc-item.current:hover { background: none; color: var(--fg2); }
+.bc-sep { color: var(--fg3); font-size: 10px; }
+
+/* ── Wikilinks ─────────────────────────────────────────────────── */
+.wikilink {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dashed var(--accent);
+  padding: 0 2px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background .12s, color .12s;
+  position: relative;
+  font-style: normal;
+}
+.wikilink:hover {
+  background: var(--sel);
+  border-bottom-style: solid;
+}
+.wikilink.missing {
+  color: var(--accent2);
+  border-bottom-color: var(--accent2);
+  opacity: .75;
+}
+.wikilink.missing:hover { background: hwb(0 93% 7% / 0.1); }
+
+/* Wikilink hover preview */
+.wiki-preview {
+  position: fixed;
+  z-index: 500;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  max-width: 320px;
+  max-height: 180px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  font-size: 12px;
+  color: var(--fg2);
+  line-height: 1.55;
+  pointer-events: none;
+  animation: fadeIn .12s ease;
+}
+.wiki-preview-title {
+  font-family: 'Lora', serif;
+  font-size: 13px; font-weight: 600;
+  color: var(--fg);
+  margin-bottom: 6px;
+  display: flex; align-items: center; gap: 6px;
+}
+.wiki-preview-body { opacity: .8; }
+.wiki-preview-new {
+  color: var(--accent2);
+  font-size: 11px;
+  margin-top: 6px;
+  display: flex; align-items: center; gap: 4px;
+}
+
+/* ── Backlinks panel ───────────────────────────────────────────── */
+#backlinks-panel {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  flex-shrink: 0;
+  max-height: 140px;
+  overflow-y: auto;
+}
+.bl-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 28px;
+  cursor: pointer;
+  user-select: none;
+}
+.bl-header-left {
+  font-size: 10px; font-weight: 500;
+  letter-spacing: .8px; text-transform: uppercase;
+  color: var(--fg3);
+  display: flex; align-items: center; gap: 6px;
+}
+.bl-count {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  font-size: 10px;
+  padding: 0 6px; border-radius: 10px;
+}
+.bl-toggle { font-size: 10px; color: var(--fg3); }
+.bl-list {
+  padding: 0 28px 8px;
+  display: flex; flex-wrap: wrap; gap: 5px;
+}
+.bl-chip {
+  font-size: 11px;
+  padding: 3px 10px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--fg2);
+  cursor: pointer;
+  transition: border-color .12s, color .12s;
+  display: flex; align-items: center; gap: 5px;
+}
+.bl-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── Wikilink autocomplete in editor ──────────────────────────── */
+#wiki-autocomplete {
+  position: fixed;
+  z-index: 600;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  min-width: 200px;
+  max-height: 200px;
+  overflow-y: auto;
+  display: none;
+}
+.wac-item {
+  padding: 7px 14px;
+  font-size: 13px;
+  color: var(--fg2);
+  cursor: pointer;
+  display: flex; align-items: center; gap: 8px;
+  transition: background .1s;
+}
+.wac-item:hover, .wac-item.selected { background: var(--sel); color: var(--fg); }
+.wac-item .wac-icon { font-size: 12px; color: var(--fg3); }
+.wac-new { color: var(--accent2); font-style: italic; }
+
+/* ── Status bar ────────────────────────────────────────────────── */
+#statusbar {
+  height: 26px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  font-size: 11px;
+  color: var(--fg3);
+  gap: 16px;
+  flex-shrink: 0;
+}
+#statusbar span { display: flex; align-items: center; gap: 4px; }
+#statusbar .ok  { color: var(--green); }
+#statusbar .err { color: var(--accent2); }
+
+/* ── Modal overlay ─────────────────────────────────────────────── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.65);
+  backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000;
+  animation: fadeIn .15s ease;
+}
+@keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+
+.modal {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  width: 460px;
+  max-width: 95vw;
+  animation: slideUp .18s ease;
+}
+@keyframes slideUp { from { transform: translateY(14px); opacity: 0 } to { transform: none; opacity: 1 } }
+
+.modal-header {
+  padding: 20px 24px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.modal-title {
+  font-family: 'Lora', serif;
+  font-size: 16px; font-weight: 600;
+  color: var(--fg);
+  display: flex; align-items: center; gap: 8px;
+}
+.modal-close {
+  background: none; border: none;
+  font-size: 18px; color: var(--fg3);
+  cursor: pointer; padding: 2px 6px;
+  border-radius: 4px;
+  transition: color .12s, background .12s;
+}
+.modal-close:hover { color: var(--fg); background: var(--card); }
+
+.modal-body { padding: 20px 24px; }
+
+/* Fullscreen graph modal */
+.modal-overlay.graph-fullscreen {
+  align-items: stretch; justify-content: flex-start; padding-top: 0; 
+}
+.modal-overlay.graph-fullscreen .modal {
+  width: 100vw; height: 100vh; max-width: 100%; max-height: 100%; border-radius: 0; display: flex; flex-direction: column; padding: 0; overflow: hidden;
+}
+.modal-overlay.graph-fullscreen .modal-header { padding: 12px 18px; border-bottom: 1px solid var(--border); }
+.modal-overlay.graph-fullscreen .modal-body { padding: 0; flex: 1 1 auto; }
+
+
+.field-group { margin-bottom: 14px; }
+.field-label {
+  display: block;
+  font-size: 11px; font-weight: 500;
+  color: var(--fg3);
+  text-transform: uppercase; letter-spacing: .6px;
+  margin-bottom: 5px;
+}
+.field-input {
+  width: 100%; padding: 9px 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--fg);
+  font: 13px 'DM Sans',sans-serif;
+  outline: none;
+  transition: border-color .15s;
+}
+.field-input:focus { border-color: var(--accent); }
+.field-input::placeholder { color: var(--fg3); }
+
+.modal-footer {
+  padding: 14px 24px 20px;
+  display: flex; justify-content: flex-end; gap: 8px;
+}
+
+.btn {
+  padding: 8px 18px;
+  border-radius: var(--radius);
+  font: 13px 'DM Sans',sans-serif;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background .13s, opacity .13s, transform .1s;
+}
+.btn:active { transform: scale(.97); }
+.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-primary:hover { opacity: .88; }
+.btn-ghost { background: var(--card); color: var(--fg2); border-color: var(--border); }
+.btn-ghost:hover { color: var(--fg); border-color: var(--fg3); }
+.btn-danger { background: var(--accent2); color: #fff; border-color: var(--accent2); }
+.btn-danger:hover { opacity: .88; }
+
+/* ── Editor modal ──────────────────────────────────────────────── */
+.editor-modal .modal { width: 800px; max-width: 96vw; }
+
+#editor-area {
+  width: 100%;
+  height: 400px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--fg);
+  font: 13px/1.7 'JetBrains Mono', monospace;
+  padding: 14px 16px;
+  resize: vertical;
+  outline: none;
+  transition: border-color .15s;
+}
+#editor-area:focus { border-color: var(--accent); }
+
+#editor-stats {
+  font-size: 11px; color: var(--fg3);
+  margin-top: 6px; text-align: right;
+}
+
+/* ── Coming soon modal ─────────────────────────────────────────── */
+.coming-soon-body {
+  text-align: center;
+  padding: 32px 24px 24px;
+}
+.cs-icon { font-size: 44px; margin-bottom: 12px; }
+.cs-title { font-family: 'Lora',serif; font-size: 17px; color: var(--fg); margin-bottom: 6px; }
+.cs-sub   { font-size: 13px; color: var(--fg3); }
+
+/* ── Toast ─────────────────────────────────────────────────────── */
+#toast-container {
+  position: fixed; bottom: 32px; right: 24px;
+  z-index: 2000;
+  display: flex; flex-direction: column; gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 16px;
+  font-size: 13px; color: var(--fg);
+  box-shadow: var(--shadow);
+  display: flex; align-items: center; gap: 8px;
+  animation: toastIn .2s ease;
+  max-width: 300px;
+}
+@keyframes toastIn { from { transform: translateX(20px); opacity: 0 } to { transform: none; opacity: 1 } }
+.toast.success { border-left: 3px solid var(--green); }
+.toast.error   { border-left: 3px solid var(--accent2); }
+.toast.info    { border-left: 3px solid var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────────────── -->
+<div id="header">
+  <div class="brand">
+    <span class="brand-icon">📚</span>
+    <span class="brand-name">MDNotes</span>
+    <span class="brand-tag">v1.0</span>
+  </div>
+  <div id="user-label" onclick="showProfileModal()">
+    <div class="dot offline" id="user-dot"></div>
+    <span id="user-name-hdr">Neautentificat</span>
+  </div>
+</div>
+
+<!-- ── Body ────────────────────────────────────────────────────── -->
+<div id="body">
+
+  <!-- Sidebar -->
+  <aside id="sidebar">
+    <div class="sidebar-label">Concepte</div>
+    <div id="search-wrap">
+      <span>⌕</span>
+      <input id="search" type="text" placeholder="Cauta..." oninput="filterList()"/>
+    </div>
+    <div id="notes-list"></div>
+    <button id="add-btn" onclick="showAddModal()">＋ Concept nou</button>
+  </aside>
+
+  <!-- Center -->
+  <main id="center">
+    <div id="breadcrumb"></div>
+    <div id="note-header" style="display:none">
+      <div id="note-title"></div>
+      <div id="note-meta"></div>
+    </div>
+    <div id="viewer"></div>
+    <div id="backlinks-panel" style="display:none">
+      <div class="bl-header" onclick="toggleBacklinks()">
+        <div class="bl-header-left">
+          ← Referit din <span class="bl-count" id="bl-count">0</span>
+        </div>
+        <span class="bl-toggle" id="bl-toggle">▲</span>
+      </div>
+      <div class="bl-list" id="bl-list"></div>
+    </div>
+    <div id="empty-state">
+      <div class="es-icon">📝</div>
+      <div class="es-text">Selecteaza un concept din lista</div>
+    </div>
+  </main>
+
+  <!-- Icon bar -->
+  <nav id="iconbar">
+    <button class="icon-btn primary" data-tip="Profil" onclick="showProfileModal()">👤</button>
+    <div class="icon-sep"></div>
+    <button class="icon-btn" data-tip="Adauga concept" onclick="showAddModal()">➕</button>
+    <button class="icon-btn" data-tip="Relatii" onclick="showRelationsModal()">🔗</button>
+    <button class="icon-btn" data-tip="Graf" onclick="showGraph()">🕸️</button>
+    <button class="icon-btn" data-tip="Editeaza" onclick="editCurrent()">✏️</button>
+    <button class="icon-btn danger" data-tip="Sterge" onclick="deleteCurrent()">🗑️</button>
+    <div class="icon-sep"></div>
+    <button class="icon-btn" data-tip="Publica" onclick="showComingSoon('Publicare Concept')">☁️</button>
+    <button class="icon-btn" data-tip="Navigare" onclick="showComingSoon('Navigare Web')">🧭</button>
+  </nav>
+
+</div>
+
+<!-- Status bar -->
+<div id="statusbar">
+  <span id="sb-file">—</span>
+  <span id="sb-words"></span>
+  <span id="sb-status" class="ok">● online</span>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<!-- Wikilink autocomplete -->
+<div id="wiki-autocomplete"></div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────
+const state = {
+  notes: [],
+  filtered: [],
+  current: null,       // {slug, title, content}
+  profile: {},
+  history: [],         // navigation stack [{slug, title}]
+  blExpanded: true,
+};
+
+// ── API ────────────────────────────────────────────────────────────
+const api = {
+  async get(path)       { const r = await fetch(path); if(!r.ok) throw await r.json(); return r.json(); },
+  async post(path, body){ const r = await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); if(!r.ok) throw await r.json(); return r.json(); },
+  async put(path, body) { const r = await fetch(path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); if(!r.ok) throw await r.json(); return r.json(); },
+  async del(path)       { const r = await fetch(path,{method:'DELETE'}); if(!r.ok) throw await r.json(); return r.json(); },
+};
+
+// ── Init ───────────────────────────────────────────────────────────
+async function init() {
+  await loadProfile();
+  await loadNotesList();
+  if (state.filtered.length) selectNote(state.filtered[0].slug);
+}
+
+// ── Profile ────────────────────────────────────────────────────────
+async function loadProfile() {
+  try {
+    state.profile = await api.get('/api/profile');
+    const name = state.profile.name || 'Neautentificat';
+    document.getElementById('user-name-hdr').textContent = name;
+    const dot = document.getElementById('user-dot');
+    dot.classList.toggle('offline', !state.profile.name);
+  } catch(e) { console.warn('Profile load failed', e); }
+}
+
+// ── Notes list ─────────────────────────────────────────────────────
+async function loadNotesList() {
+  try {
+    state.notes = await api.get('/api/notes');
+    filterList();
+  } catch(e) { toast('Eroare la incarcarea listei', 'error'); }
+}
+
+function filterList() {
+  const q = document.getElementById('search').value.toLowerCase();
+  state.filtered = state.notes.filter(n => n.title.toLowerCase().includes(q));
+  renderList();
+}
+
+function renderList() {
+  const el = document.getElementById('notes-list');
+  el.innerHTML = '';
+  state.filtered.forEach(n => {
+    const d = document.createElement('div');
+    d.className = 'note-item' + (state.current?.slug === n.slug ? ' active' : '');
+    d.dataset.slug = n.slug;
+    d.innerHTML = `<span class="ni-icon">📄</span><span class="ni-title">${esc(n.title)}</span>`;
+    d.onclick = () => selectNote(n.slug);
+    el.appendChild(d);
+  });
+}
+
+// ── Navigation history ─────────────────────────────────────────────
+function pushHistory(slug, title) {
+  // Avoid consecutive duplicates
+  const last = state.history[state.history.length - 1];
+  if (last && last.slug === slug) return;
+  state.history.push({ slug, title });
+  renderBreadcrumb();
+}
+
+function renderBreadcrumb() {
+  const bc = document.getElementById('breadcrumb');
+  bc.innerHTML = '';
+  if (state.history.length <= 1) return;
+
+  state.history.forEach((item, i) => {
+    if (i > 0) {
+      const sep = document.createElement('span');
+      sep.className = 'bc-sep';
+      sep.textContent = '›';
+      bc.appendChild(sep);
+    }
+    const el = document.createElement('span');
+    const isCurrent = i === state.history.length - 1;
+    el.className = 'bc-item' + (isCurrent ? ' current' : '');
+    el.textContent = item.title;
+    if (!isCurrent) {
+      el.onclick = () => {
+        // Navigate back, trim history to this point
+        state.history = state.history.slice(0, i + 1);
+        selectNote(item.slug, false); // false = don't push history again
+      };
+    }
+    bc.appendChild(el);
+  });
+}
+
+// ── Backlinks ──────────────────────────────────────────────────────
+function computeBacklinks(currentSlug) {
+  const refs = [];
+  const pat = new RegExp(`\\[\\[${currentSlug.replace(/_/g,' ')}|${currentSlug}\\]\\]`, 'i');
+  for (const n of state.notes) {
+    if (n.slug === currentSlug) continue;
+    // We check inline — would need content, so we scan slugs mentioned
+    refs.push(n); // refined below with content check
+  }
+  return refs;
+}
+
+async function loadBacklinks(currentSlug) {
+  const matches = [];
+  for (const n of state.notes) {
+    if (n.slug === currentSlug) continue;
+    try {
+      const data = await api.get(`/api/notes/${n.slug}`);
+      const wikiRefs = extractWikiLinks(data.content);
+      const slugsReferenced = wikiRefs.map(r => titleToSlug(r));
+      if (slugsReferenced.includes(currentSlug)) {
+        matches.push(n);
+      }
+    } catch(e) {}
+  }
+  renderBacklinks(matches);
+}
+
+function renderBacklinks(matches) {
+  const panel = document.getElementById('backlinks-panel');
+  const list  = document.getElementById('bl-list');
+  const count = document.getElementById('bl-count');
+  count.textContent = matches.length;
+  list.innerHTML = '';
+  if (matches.length === 0) { panel.style.display = 'none'; return; }
+  panel.style.display = '';
+  matches.forEach(n => {
+    const chip = document.createElement('span');
+    chip.className = 'bl-chip';
+    chip.innerHTML = `<span>←</span>${esc(n.title)}`;
+    chip.onclick = () => selectNote(n.slug);
+    list.appendChild(chip);
+  });
+}
+
+function toggleBacklinks() {
+  state.blExpanded = !state.blExpanded;
+  document.getElementById('bl-list').style.display = state.blExpanded ? '' : 'none';
+  document.getElementById('bl-toggle').textContent = state.blExpanded ? '▲' : '▼';
+}
+
+// ── Select note ────────────────────────────────────────────────────
+async function selectNote(slug, addToHistory = true) {
+  try {
+    const note = await api.get(`/api/notes/${slug}`);
+    state.current = note;
+    if (addToHistory) pushHistory(slug, note.title);
+    renderList();
+    renderNote(note);
+    loadBacklinks(slug); // async, non-blocking
+  } catch(e) { toast('Eroare la incarcarea notei', 'error'); }
+}
+
+function renderNote(note) {
+  document.getElementById('note-header').style.display = '';
+  document.getElementById('note-title').textContent = note.title;
+  document.getElementById('note-meta').textContent = `${note.slug}.md`;
+  document.getElementById('empty-state').style.display = 'none';
+
+  const viewer = document.getElementById('viewer');
+  viewer.style.display = '';
+  viewer.innerHTML = parseMarkdown(note.content);
+
+  // Attach wikilink click + hover handlers
+  viewer.querySelectorAll('.wikilink').forEach(attachWikiHandlers);
+
+  const words = note.content.split(/\s+/).filter(Boolean).length;
+  document.getElementById('sb-file').textContent = `📄 ${note.slug}.md`;
+  document.getElementById('sb-words').textContent = `${words} cuvinte`;
+}
+
+// ── WikiLink helpers ───────────────────────────────────────────────
+function extractWikiLinks(text) {
+  const matches = [...text.matchAll(/\[\[([^\]]+)\]\]/g)];
+  return matches.map(m => m[1].trim());
+}
+
+function titleToSlug(title) {
+  return title.replace(/\s+/g, '_');
+}
+
+function slugExists(slug) {
+  return state.notes.some(n => n.slug === slug || n.slug === titleToSlug(slug));
+}
+
+function findSlugByTitle(title) {
+  const direct = state.notes.find(n => n.slug === title || n.slug === titleToSlug(title));
+  if (direct) return direct.slug;
+  const lower = title.toLowerCase();
+  const fuzzy = state.notes.find(n =>
+    n.slug.toLowerCase() === lower ||
+    n.title.toLowerCase() === lower ||
+    n.slug.toLowerCase() === lower.replace(/\s+/g,'_')
+  );
+  return fuzzy ? fuzzy.slug : null;
+}
+
+// Attach click + hover to a rendered .wikilink element
+function attachWikiHandlers(el) {
+  const ref = el.dataset.ref;
+
+  // Click: navigate
+  el.addEventListener('click', async (e) => {
+    e.preventDefault();
+    const slug = findSlugByTitle(ref);
+    if (slug) {
+      selectNote(slug);
+    } else {
+      // Offer to create
+      if (confirm(`Conceptul "${ref}" nu există. Îl creezi acum?`)) {
+        try {
+          const newNote = await api.post('/api/notes', { title: ref });
+          await loadNotesList();
+          selectNote(newNote.slug);
+          editCurrent();
+        } catch(err) { toast(err.detail || 'Eroare la creare', 'error'); }
+      }
+    }
+  });
+
+  // Hover preview
+  let previewEl = null;
+  el.addEventListener('mouseenter', async (e) => {
+    const slug = findSlugByTitle(ref);
+    previewEl = document.createElement('div');
+    previewEl.className = 'wiki-preview';
+    if (slug) {
+      previewEl.innerHTML = `<div class="wiki-preview-title">📄 ${esc(ref)}</div><div class="wiki-preview-body">Încarcare...</div>`;
+      document.body.appendChild(previewEl);
+      positionPreview(previewEl, e);
+      try {
+        const data = await api.get(`/api/notes/${slug}`);
+        const preview = data.content.replace(/^#.*\n/, '').replace(/\[\[|\]\]/g,'').trim().slice(0, 200);
+        if (previewEl.parentNode) {
+          previewEl.innerHTML = `<div class="wiki-preview-title">📄 ${esc(ref)}</div><div class="wiki-preview-body">${esc(preview)}${preview.length >= 200 ? '…' : ''}</div>`;
+        }
+      } catch(e) {}
+    } else {
+      previewEl.innerHTML = `
+        <div class="wiki-preview-title" style="color:var(--accent2)">📄 ${esc(ref)}</div>
+        <div class="wiki-preview-new">✦ Concept nou — click pentru a crea</div>`;
+      document.body.appendChild(previewEl);
+      positionPreview(previewEl, e);
+    }
+  });
+
+  el.addEventListener('mousemove', (e) => { if(previewEl) positionPreview(previewEl, e); });
+  el.addEventListener('mouseleave', () => { if(previewEl){ previewEl.remove(); previewEl=null; } });
+}
+
+function positionPreview(el, e) {
+  const margin = 14;
+  let x = e.clientX + margin;
+  let y = e.clientY + margin;
+  if (x + 330 > window.innerWidth)  x = e.clientX - 330 - margin;
+  if (y + 200 > window.innerHeight) y = e.clientY - 200 - margin;
+  el.style.left = x + 'px';
+  el.style.top  = y + 'px';
+}
+
+// ── Markdown parser ────────────────────────────────────────────────
+function parseMarkdown(md) {
+  const lines = md.split('\n');
+  let html = '';
+  let inCode = false, codeLines = [], inList = false;
+
+  const flushList = () => { if (inList) { html += '</ul>'; inList = false; } };
+  const flushCode = () => {
+    if (inCode) {
+      html += `<pre><code>${esc(codeLines.join('\n'))}</code></pre>`;
+      codeLines = []; inCode = false;
+    }
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (line.startsWith('```')) {
+      if (inCode) flushCode(); else { flushList(); inCode = true; }
+      continue;
+    }
+    if (inCode) { codeLines.push(line); continue; }
+
+    if (line.startsWith('# '))      { flushList(); html += `<h1>${inl(line.slice(2))}</h1>`; continue; }
+    if (line.startsWith('## '))     { flushList(); html += `<h2>${inl(line.slice(3))}</h2>`; continue; }
+    if (line.startsWith('### '))    { flushList(); html += `<h3>${inl(line.slice(4))}</h3>`; continue; }
+    if (line.startsWith('> '))      { flushList(); html += `<blockquote>${inl(line.slice(2))}</blockquote>`; continue; }
+    if (/^[-*] /.test(line))        { if(!inList){html+='<ul>';inList=true;} html+=`<li>${inl(line.slice(2))}</li>`; continue; }
+    if (/^\d+\. /.test(line))       { flushList(); html+=`<li>${inl(line.replace(/^\d+\.\s/,''))}</li>`; continue; }
+    if (/^---+$/.test(line.trim())) { flushList(); html+='<hr/>'; continue; }
+
+    if (line.includes('|')) {
+      flushList();
+      const cells = line.split('|').filter((_,i,a)=>i>0&&i<a.length-1).map(c=>c.trim());
+      const isHeader = i+1<lines.length && /^\|[-| :]+\|$/.test(lines[i+1]);
+      if (isHeader) {
+        html += '<table><thead><tr>'+cells.map(c=>`<th>${inl(c)}</th>`).join('')+'</tr></thead><tbody>';
+        i++; continue;
+      }
+      if (i>0 && lines[i-1].includes('|')) {
+        html += '<tr>'+cells.map(c=>`<td>${inl(c)}</td>`).join('')+'</tr>';
+        if (i+1>=lines.length||!lines[i+1].includes('|')) html+='</tbody></table>';
+        continue;
+      }
+    }
+
+    flushList();
+    if (line.trim() === '') html += '<p></p>';
+    else html += `<p>${inl(line)}</p>`;
+  }
+  flushList(); flushCode();
+  return html;
+}
+
+// Inline markdown + [[WikiLinks]]
+function inl(s) {
+  // First escape HTML
+  let out = esc(s);
+  // Bold, italic, code (on escaped string)
+  out = out
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g,    '<em>$1</em>')
+    .replace(/`(.+?)`/g,      '<code>$1</code>')
+    .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" target="_blank">$1</a>');
+  // [[WikiLinks]] — process on already-escaped string (titles won't have < > &)
+  out = out.replace(/\[\[([^\]]+)\]\]/g, (_, ref) => {
+    const exists = !!findSlugByTitle(ref);
+    const cls = exists ? 'wikilink' : 'wikilink missing';
+    const tip = exists ? '' : ' title="Concept inexistent – click pentru a crea"';
+    return `<span class="${cls}" data-ref="${ref}"${tip}>[[${esc(ref)}]]</span>`;
+  });
+  return out;
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── Add concept modal ──────────────────────────────────────────────
+function showAddModal() {
+  const m = modal({
+    title: '➕  Concept Nou',
+    body: `
+      <div class="field-group">
+        <label class="field-label">Denumire concept</label>
+        <input class="field-input" id="new-title" placeholder="ex: Algoritmi Sortare"/>
+      </div>`,
+    footer: `
+      <button class="btn btn-ghost" onclick="closeModal()">Anuleaza</button>
+      <button class="btn btn-primary" onclick="doAddNote()">Creeaza</button>`,
+  });
+  m.querySelector('#new-title').addEventListener('keydown', e => { if(e.key==='Enter') doAddNote(); });
+}
+
+async function doAddNote() {
+  const title = document.getElementById('new-title').value.trim();
+  if (!title) { toast('Introdu un titlu', 'error'); return; }
+  try {
+    const note = await api.post('/api/notes', { title });
+    closeModal();
+    await loadNotesList();
+    await selectNote(note.slug);
+    editCurrent();
+    toast('Concept creat!', 'success');
+  } catch(e) { toast(e.detail || 'Eroare la creare', 'error'); }
+}
+
+// ── Edit modal (cu autocomplete [[) ───────────────────────────────
+function editCurrent() {
+  if (!state.current) { toast('Selecteaza un concept', 'info'); return; }
+  const m = modal({
+    cls: 'editor-modal',
+    title: `✏️  ${state.current.title}`,
+    body: `
+      <textarea id="editor-area" spellcheck="false"></textarea>
+      <div id="editor-stats"></div>`,
+    footer: `
+      <button class="btn btn-ghost" onclick="closeModal()">Inchide</button>
+      <button class="btn btn-primary" onclick="doSave()">💾 Salveaza</button>`,
+  });
+  const ta = m.querySelector('#editor-area');
+  ta.value = state.current.content;
+  updateStats(ta);
+  ta.addEventListener('input', () => { updateStats(ta); handleWikiAutocomplete(ta); });
+  ta.addEventListener('keydown', e => {
+    if (e.ctrlKey && e.key === 's') { e.preventDefault(); doSave(); }
+    handleWikiAutocompleteKey(e, ta);
+  });
+  ta.addEventListener('blur', () => setTimeout(hideWikiAutocomplete, 150));
+}
+
+function updateStats(ta) {
+  const w = ta.value.split(/\s+/).filter(Boolean).length;
+  const l = ta.value.split('\n').length;
+  const el = document.getElementById('editor-stats');
+  if (el) el.textContent = `${l} linii · ${w} cuvinte · ${ta.value.length} caractere  ·  tip [[ pentru a lega un concept`;
+}
+
+async function doSave() {
+  const ta = document.getElementById('editor-area');
+  if (!ta) return;
+  const content = ta.value;
+  try {
+    await api.put(`/api/notes/${state.current.slug}`, { content });
+    state.current.content = content;
+    closeModal();
+    renderNote(state.current);
+    loadBacklinks(state.current.slug);
+    toast('Salvat!', 'success');
+  } catch(e) { toast('Eroare la salvare', 'error'); }
+}
+
+// ── Wikilink autocomplete in editor ───────────────────────────────
+let wacIndex = 0;
+let wacItems = [];
+
+function getWikiTrigger(ta) {
+  const pos = ta.selectionStart;
+  const before = ta.value.slice(0, pos);
+  const match = before.match(/\[\[([^\][]*)$/);
+  return match ? match[1] : null;
+}
+
+function handleWikiAutocomplete(ta) {
+  const query = getWikiTrigger(ta);
+  if (query === null) { hideWikiAutocomplete(); return; }
+
+  const lower = query.toLowerCase();
+  wacItems = state.notes
+    .filter(n => n.title.toLowerCase().includes(lower) && n.slug !== state.current?.slug)
+    .slice(0, 8);
+
+  const ac = document.getElementById('wiki-autocomplete');
+  if (wacItems.length === 0 && query.length === 0) { hideWikiAutocomplete(); return; }
+
+  wacIndex = 0;
+  ac.innerHTML = '';
+
+  wacItems.forEach((n, i) => {
+    const item = document.createElement('div');
+    item.className = 'wac-item' + (i === 0 ? ' selected' : '');
+    item.innerHTML = `<span class="wac-icon">📄</span>${esc(n.title)}`;
+    item.onmousedown = (e) => { e.preventDefault(); insertWikiLink(ta, n.title, query); };
+    ac.appendChild(item);
+  });
+
+  // "Create new" option if no exact match
+  const exactMatch = wacItems.some(n => n.title.toLowerCase() === lower);
+  if (query && !exactMatch) {
+    const item = document.createElement('div');
+    item.className = 'wac-item wac-new';
+    item.innerHTML = `<span class="wac-icon">✦</span>Creeaza "${esc(query)}"`;
+    item.onmousedown = async (e) => {
+      e.preventDefault();
+      insertWikiLink(ta, query, query);
+      hideWikiAutocomplete();
+    };
+    ac.appendChild(item);
+  }
+
+  if (ac.children.length === 0) { hideWikiAutocomplete(); return; }
+
+  // Position near cursor
+  const coords = getCaretCoords(ta);
+  ac.style.display = 'block';
+  ac.style.left = (coords.x + 10) + 'px';
+  ac.style.top  = (coords.y + 20) + 'px';
+}
+
+function handleWikiAutocompleteKey(e, ta) {
+  const ac = document.getElementById('wiki-autocomplete');
+  if (ac.style.display === 'none' || !ac.children.length) return;
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    wacIndex = (wacIndex + 1) % ac.children.length;
+    updateWacSelection(ac);
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    wacIndex = (wacIndex - 1 + ac.children.length) % ac.children.length;
+    updateWacSelection(ac);
+  } else if (e.key === 'Enter' || e.key === 'Tab') {
+    const sel = ac.children[wacIndex];
+    if (sel) {
+      e.preventDefault();
+      sel.onmousedown(e);
+    }
+  } else if (e.key === 'Escape') {
+    hideWikiAutocomplete();
+  }
+}
+
+function updateWacSelection(ac) {
+  [...ac.children].forEach((c, i) => c.classList.toggle('selected', i === wacIndex));
+}
+
+function hideWikiAutocomplete() {
+  const ac = document.getElementById('wiki-autocomplete');
+  ac.style.display = 'none';
+  ac.innerHTML = '';
+}
+
+function insertWikiLink(ta, title, query) {
+  const pos = ta.selectionStart;
+  const before = ta.value.slice(0, pos);
+  const after  = ta.value.slice(pos);
+  // Replace [[query with [[title]]
+  const triggerLen = 2 + query.length; // [[ + typed
+  const newBefore = before.slice(0, before.length - triggerLen) + `[[${title}]]`;
+  ta.value = newBefore + after;
+  const newPos = newBefore.length;
+  ta.setSelectionRange(newPos, newPos);
+  hideWikiAutocomplete();
+  updateStats(ta);
+}
+
+// Approximate caret pixel position in textarea
+function getCaretCoords(ta) {
+  const rect = ta.getBoundingClientRect();
+  // Simple approximation: use textarea top-left + some offset
+  const lines = ta.value.slice(0, ta.selectionStart).split('\n');
+  const lineH = 20;
+  const col   = lines[lines.length - 1].length;
+  return {
+    x: rect.left + Math.min(col * 7.5, rect.width - 220),
+    y: rect.top  + Math.min((lines.length) * lineH, rect.height - 40),
+  };
+}
+
+// ── Delete ─────────────────────────────────────────────────────────
+function deleteCurrent() {
+  if (!state.current) { toast('Selecteaza un concept', 'info'); return; }
+  modal({
+    title: '🗑️  Sterge concept',
+    body: `<p style="color:var(--fg2);font-size:14px">Esti sigur ca vrei sa stergi <strong style="color:var(--fg)">${esc(state.current.title)}</strong>?<br>Aceasta actiune nu poate fi anulata.</p>`,
+    footer: `
+      <button class="btn btn-ghost" onclick="closeModal()">Anuleaza</button>
+      <button class="btn btn-danger" onclick="doDelete()">Sterge</button>`,
+  });
+}
+
+async function doDelete() {
+  try {
+    await api.del(`/api/notes/${state.current.slug}`);
+    closeModal();
+    state.current = null;
+    state.history = [];
+    document.getElementById('note-header').style.display = 'none';
+    document.getElementById('viewer').innerHTML = '';
+    document.getElementById('empty-state').style.display = '';
+    document.getElementById('backlinks-panel').style.display = 'none';
+    document.getElementById('breadcrumb').innerHTML = '';
+    document.getElementById('sb-file').textContent = '—';
+    document.getElementById('sb-words').textContent = '';
+    await loadNotesList();
+    toast('Concept sters', 'info');
+  } catch(e) { toast('Eroare la stergere', 'error'); }
+}
+
+// ── Profile modal ──────────────────────────────────────────────────
+function showProfileModal() {
+  const p = state.profile;
+  modal({
+    title: '👤  Profil Utilizator',
+    body: `
+      <div class="field-group"><label class="field-label">Nume</label>
+        <input class="field-input" id="p-name" value="${esc(p.name||'')}" placeholder="Ionescu Ana"/></div>
+      <div class="field-group"><label class="field-label">Email</label>
+        <input class="field-input" id="p-email" type="email" value="${esc(p.email||'')}" placeholder="ana@student.ro"/></div>
+      <div class="field-group"><label class="field-label">URL Publicare</label>
+        <input class="field-input" id="p-url" value="${esc(p.publish_url||'')}" placeholder="https://server.ro/api/publish"/></div>
+      <div class="field-group"><label class="field-label">Cheie API</label>
+        <input class="field-input" id="p-key" type="password" value="${esc(p.publish_key||'')}" placeholder="••••••••"/></div>`,
+    footer: `
+      <button class="btn btn-ghost" onclick="closeModal()">Anuleaza</button>
+      <button class="btn btn-primary" onclick="doSaveProfile()">Salveaza</button>`,
+  });
+}
+
+async function doSaveProfile() {
+  const data = {
+    name: document.getElementById('p-name').value,
+    email: document.getElementById('p-email').value,
+    publish_url: document.getElementById('p-url').value,
+    publish_key: document.getElementById('p-key').value,
+  };
+  try {
+    await api.post('/api/profile', data);
+    state.profile = data;
+    closeModal();
+    await loadProfile();
+    toast('Profil salvat!', 'success');
+  } catch(e) { toast('Eroare la salvare profil', 'error'); }
+}
+
+// ── Coming soon ────────────────────────────────────────────────────
+function showComingSoon(name) {
+  modal({
+    body: `
+      <div class="coming-soon-body">
+        <div class="cs-icon">🚧</div>
+        <div class="cs-title">${esc(name)}</div>
+        <div class="cs-sub">în curs de implementare...</div>
+      </div>`,
+    footer: `<button class="btn btn-primary" onclick="closeModal()">OK</button>`,
+  });
+}
+
+// ── Modal helper ───────────────────────────────────────────────────
+function modal({ title, body, footer, cls='' }) {
+  closeModal();
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay ' + cls;
+  overlay.id = 'modal-overlay';
+  overlay.innerHTML = `
+    <div class="modal" role="dialog">
+      ${title ? `<div class="modal-header">
+        <div class="modal-title">${title}</div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>` : ''}
+      <div class="modal-body">${body}</div>
+      ${footer ? `<div class="modal-footer">${footer}</div>` : ''}
+    </div>`;
+  overlay.addEventListener('click', e => { if(e.target===overlay) closeModal(); });
+  document.body.appendChild(overlay);
+  const first = overlay.querySelector('input, textarea');
+  if (first) setTimeout(() => first.focus(), 60);
+  return overlay;
+}
+
+function closeModal() {
+  hideWikiAutocomplete();
+  const m = document.getElementById('modal-overlay');
+  if (m) m.remove();
+}
+
+// ── Toast ──────────────────────────────────────────────────────────
+function toast(msg, type='info', ms=2800) {
+  const icons = { success:'✓', error:'✕', info:'ℹ' };
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${icons[type]||'•'}</span><span>${esc(msg)}</span>`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => el.remove(), ms);
+}
+
+// ── Keyboard shortcuts ─────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeModal(); hideWikiAutocomplete(); }
+  if (e.ctrlKey && e.key === 'e') { e.preventDefault(); editCurrent(); }
+  if (e.ctrlKey && e.key === 'n') { e.preventDefault(); showAddModal(); }
+  if (e.altKey && e.key === 'ArrowLeft' && state.history.length > 1) {
+    e.preventDefault();
+    state.history.pop();
+    const prev = state.history[state.history.length - 1];
+    if (prev) selectNote(prev.slug, false);
+  }
+});
+
+// ── Start ──────────────────────────────────────────────────────────
+init();
+</script>
+
+<!-- vis-network for graph visualization -->
+<script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+<script>
+// Show graph modal and render notes+relations
+async function showGraph() {
+  // New implementation: create a dedicated fullscreen overlay (avoid modal overlays interfering)
+  try {
+    const data = await api.get('/api/graph');
+    const nodes = data.nodes.map(n => ({ id: n.id, label: n.label }));
+    const edges = data.edges.map((e, i) => ({ id: i, from: e.from, to: e.to, label: e.type || '', bidirectional: !!e.bidirectional }));
+
+    // create overlay
+    const overlay = document.createElement('div');
+    overlay.id = 'graph-fullscreen-overlay';
+    overlay.style.position = 'fixed'; overlay.style.inset = '0'; overlay.style.zIndex = 2000;
+    overlay.style.background = 'var(--panel)';
+    overlay.style.display = 'flex'; overlay.style.flexDirection = 'column';
+    overlay.style.width = '100vw'; overlay.style.height = '100vh';
+
+    // header bar
+    const bar = document.createElement('div');
+    bar.style.padding = '12px 18px'; bar.style.borderBottom = '1px solid var(--border)';
+    bar.style.display = 'flex'; bar.style.justifyContent = 'space-between'; bar.style.alignItems = 'center';
+    bar.innerHTML = `<div style="font-family: Lora, serif; font-weight:600; color:var(--fg)">Graf note & relatii</div>`;
+    const closeBtn = document.createElement('button');
+    closeBtn.className = 'modal-close'; closeBtn.style.marginLeft = '12px'; closeBtn.textContent = '✕';
+    closeBtn.onclick = () => overlay.remove();
+    bar.appendChild(closeBtn);
+
+    const canvasWrap = document.createElement('div');
+    canvasWrap.style.flex = '1 1 auto'; canvasWrap.style.position = 'relative'; canvasWrap.style.overflow = 'hidden';
+    canvasWrap.style.display = 'flex'; canvasWrap.style.minHeight = '0';
+
+    const side = document.createElement('div');
+    side.style.width = '280px';
+    side.style.borderRight = '1px solid var(--border)';
+    side.style.background = 'var(--surface)';
+    side.style.padding = '14px';
+    side.style.overflow = 'auto';
+    side.innerHTML = `
+      <div style="font-weight:600;color:var(--fg);margin-bottom:8px">Rezumat graf</div>
+      <div style="font-size:13px;color:var(--fg2);margin-bottom:8px">Noduri: <strong style="color:var(--fg)">${nodes.length}</strong></div>
+      <div style="font-size:13px;color:var(--fg2);margin-bottom:12px">Relatii: <strong style="color:var(--fg)">${edges.length}</strong></div>
+      <div style="font-size:12px;color:var(--fg3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.6px">Muchii</div>
+      <div style="display:flex;flex-direction:column;gap:6px">${edges.slice(0,80).map(e => `<div style="font-size:12px;color:var(--fg2);border:1px solid var(--border);border-radius:6px;padding:6px 8px;background:var(--card)"><span style="color:var(--accent)">${esc(e.from)}</span> → <span style="color:var(--fg)">${esc(e.to)}</span><div style="color:var(--fg3);font-size:11px;margin-top:2px">${esc(e.label || '')}</div></div>`).join('') || '<div style="color:var(--fg3);font-size:12px">Nu există muchii.</div>'}</div>
+    `;
+
+    const container = document.createElement('div');
+    container.id = 'graph-canvas-full'; container.style.flex = '1'; container.style.minWidth = '0';
+    container.style.width = '100%'; container.style.height = '100%';
+    container.style.background = getComputedStyle(document.body).getPropertyValue('--panel') || '#181c28';
+    container.innerHTML = `<div style="padding:18px;color:var(--fg3)">Încarcare graf…</div>`;
+
+    canvasWrap.appendChild(side);
+    canvasWrap.appendChild(container);
+
+    overlay.appendChild(bar); overlay.appendChild(canvasWrap);
+    document.body.appendChild(overlay);
+
+    // load vis-network if necessary
+    let visGlobal = window.vis || window.visNetwork || window.visjs || null;
+    if (!visGlobal) {
+      await new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://unpkg.com/vis-network/standalone/umd/vis-network.min.js';
+        s.async = true;
+        s.onload = () => setTimeout(resolve, 50);
+        s.onerror = () => reject(new Error('Nu s-a putut incarca vis-network'));
+        document.head.appendChild(s);
+      }).catch(err => { container.innerHTML = `<div style="padding:18px;color:var(--accent2)">Eroare la încărcarea bibliotecii: ${esc(String(err))}</div>`; return; });
+      visGlobal = window.vis || window.visNetwork || window.visjs || null;
+    }
+
+    if (!visGlobal) return;
+
+    try {
+      const visEdges = edges.map(e => {
+        const edge = { from: e.from, to: e.to };
+        if (e.label) edge.label = e.label;
+        if (e.bidirectional) edge.arrows = { to: { enabled: true, scaleFactor: 0.6 }, from: { enabled: true, scaleFactor: 0.6 } };
+        return edge;
+      });
+      const visData = { nodes: new visGlobal.DataSet(nodes), edges: new visGlobal.DataSet(visEdges) };
+      const options = {
+        autoResize: true,
+        nodes: { shape: 'dot', size: 16, font: { size: 14 }, color: { background: 'var(--accent)', border: 'var(--fg)' } },
+        edges: { arrows: { to: { enabled: true, scaleFactor: 0.6 } }, smooth: { type: 'dynamic' } },
+        physics: { stabilization: false, barnesHut: { gravitationalConstant: -2000 } },
+        interaction: { hover: true, multiselect: true }
+      };
+      container.innerHTML = '';
+      container.style.minHeight = '0';
+      const network = new visGlobal.Network(container, visData, options);
+      setTimeout(() => { try { network.redraw(); network.fit(); } catch(e){} }, 120);
+      network.on('click', function(params) {
+        if (params.nodes && params.nodes.length === 1) {
+          const slug = params.nodes[0];
+          overlay.remove();
+          selectNote(slug);
+        }
+      });
+      // handle resize
+      window.addEventListener('resize', () => { try { network.redraw(); network.fit(); } catch(e){} });
+    } catch(err) {
+      container.innerHTML = `<div style="padding:18px;color:var(--fg3)">Eroare la initializarea graf-ului: ${esc(String(err))}</div>`;
+    }
+  } catch (e) { toast('Eroare la incarcare graf', 'error'); }
+}
+
+// Manage relations for current note
+async function showRelationsModal() {
+  if (!state.current) { toast('Selecteaza un concept', 'info'); return; }
+  try {
+    const rels = await api.get(`/api/notes/${state.current.slug}/relations`);
+    const rows = rels.map(r => `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><div style="flex:1">${esc(r.target)} <small style="color:var(--fg3)">(${esc(r.type)})</small></div><button class="btn btn-ghost" onclick="deleteRel('${state.current.slug}','${encodeURIComponent(r.target)}')">Sterge</button></div>`).join('');
+    const body = `
+      <div style="max-height:320px;overflow:auto;margin-bottom:12px">${rows || '<em style="color:var(--fg3)">Nicio relatie definita.</em>'}</div>
+      <div class="field-group"><label class="field-label">Target (titlu sau slug)</label><input class="field-input" id="rel-target" placeholder="ex: Python_Bazele"/></div>
+      <div class="field-group"><label class="field-label">Tip relatie</label><input class="field-input" id="rel-type" placeholder="lasă gol dacă nu vrei etichetă" value=""/></div>
+    `;
+    modal({ title: `Relatii — ${state.current.title}`, body, footer: `<button class="btn btn-ghost" onclick="closeModal()">Anuleaza</button><button class="btn btn-primary" onclick="addRel()">Adauga</button>` });
+  } catch(e) { toast('Eroare la incarcarea relatiilor', 'error'); }
+}
+
+async function addRel() {
+  const target = document.getElementById('rel-target').value.trim();
+  const type = document.getElementById('rel-type').value.trim();
+  if (!target) { toast('Introdu un target', 'error'); return; }
+  try {
+    // try to resolve title to slug on client
+    let tgt = target.replace(/\s+/g,'_');
+    const payload = { target: tgt };
+    if (type) payload.type = type;
+    await api.post(`/api/notes/${state.current.slug}/relations`, payload);
+    closeModal();
+    toast('Relatie adaugata', 'success');
+  } catch(e) { toast('Eroare la adaugare relatie', 'error'); }
+}
+
+async function deleteRel(slug, targetEnc) {
+  const target = decodeURIComponent(targetEnc);
+  try {
+    await api.del(`/api/notes/${slug}/relations/${target}`);
+    closeModal();
+    toast('Relatie stearsa', 'info');
+  } catch(e) { toast('Eroare la stergere relatie', 'error'); }
+}
+</script>
+</body>
+</html>
